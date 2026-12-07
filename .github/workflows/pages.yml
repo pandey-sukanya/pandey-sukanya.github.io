@@ -30,7 +30,7 @@ jobs:
         run: |
           curl --fail --location --retry 3 --silent --show-error "https://raw.githubusercontent.com/google/fonts/main/ofl/fingerpaint/FingerPaint-Regular.ttf" -o "$RUNNER_TEMP/FingerPaint-Regular.ttf"
           curl --fail --location --retry 3 --silent --show-error "https://raw.githubusercontent.com/google/fonts/main/ofl/fingerpaint/OFL.txt" -o assets/AcademicChalk-OFL.txt
-          python scripts/make_academic_chalk.py "$RUNNER_TEMP/FingerPaint-Regular.ttf" assets/AcademicChalk-v1.woff
+          python scripts/make_academic_chalk.py "$RUNNER_TEMP/FingerPaint-Regular.ttf" assets/AcademicChalk-v2.woff
       - name: Build website
         env:
           SITE_URL: https://${{ github.repository_owner }}.github.io

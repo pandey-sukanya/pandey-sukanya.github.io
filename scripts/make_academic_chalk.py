@@ -50,23 +50,23 @@ def make(source, destination):
         rng = random.Random('Academic Chalk v1:' + name)
         holes = []
         # Use the bounding-box area as a proxy for glyph size. Aim for
-        # between 2 and 18 holes; the constants are aesthetic parameters,
+        # between 8 and 42 holes; the constants are aesthetic parameters,
         # not mathematical guarantees about how many holes will fit.
-        target = max(2, min(18, int((g.xMax-g.xMin)*(g.yMax-g.yMin)/(23000*scale**2))))
+        target = max(8, min(42, int((g.xMax-g.xMin)*(g.yMax-g.yMin)/(9000*scale**2))))
         # Limit the number of sampling attempts so thin glyphs do not cause
         # an unbounded search. A glyph may end up with fewer than target holes.
-        for _ in range(target * 14):
+        for _ in range(target * 24):
             if len(holes) >= target:
                 break
             # Sample a centre uniformly from the bounding box and a nominal
-            # hole radius between 10 and 21 units per 1000-unit em.
+            # hole radius between 4.5 and 8.5 units per 1000-unit em.
             x = rng.uniform(g.xMin, g.xMax)
             y = rng.uniform(g.yMin, g.yMax)
-            r = rng.uniform(10, 21)*scale
+            r = rng.uniform(4.5, 8.5)*scale
             # Reject centres outside the ink or with multiple net winding.
             # Also reject centres too close to a previously accepted hole.
             w = winding(x, y)
-            if abs(w) != 1 or any(math.hypot(x-a,y-b) < r+t+3*scale for a,b,t in holes):
+            if abs(w) != 1 or any(math.hypot(x-a,y-b) < r+t+1.2*scale for a,b,t in holes):
                 continue
             # Test eight points on a circle slightly larger than the hole.
             # All must have the same winding number as the centre. This is
@@ -106,12 +106,12 @@ def make(source, destination):
     family = 'Academic Chalk'
     # TrueType name IDs identify family, subfamily, unique ID, full name,
     # PostScript name and optional typographic/compatible family names.
-    replacements = {1:family,2:'Regular',3:'AcademicChalk-Regular-1.0',4:family+' Regular',6:'AcademicChalk-Regular',16:family,17:'Regular',18:family+' Regular',21:family,22:'Regular',25:'AcademicChalk'}
+    replacements = {1:family,2:'Regular',3:'AcademicChalk-Regular-2.0',4:family+' Regular',6:'AcademicChalk-Regular',16:family,17:'Regular',18:family+' Regular',21:family,22:'Regular',25:'AcademicChalk'}
     for record in list(font['name'].names):
         if record.nameID in replacements:
             font['name'].setName(replacements[record.nameID],record.nameID,record.platformID,record.platEncID,record.langID)
     # 7. Export a compressed Web Open Font Format (WOFF) file for browsers.
-    font['head'].fontRevision = 1.0
+    font['head'].fontRevision = 2.0
     font.flavor = 'woff'
     font.save(destination)
     # Reopen the output to check that it is readable, retains the original
