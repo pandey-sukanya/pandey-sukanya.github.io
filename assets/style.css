@@ -15,6 +15,7 @@ h1,.brand {font-weight:400;}
 @media print {h1,h2,h3,h4,h5,h6,.brand{color:#222;text-shadow:none;}}
 
 /* Publication and teaching entry titles are content, not chalkboard headings. */
+.page-publications section[data-group] > h2,
 .publication > h3,
 .page-teaching section.post > h3 {
   font-family: Georgia,'Times New Roman',serif;
