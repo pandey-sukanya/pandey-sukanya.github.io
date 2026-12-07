@@ -1,5 +1,5 @@
 """Static build; never runs uploaded TeX. Requires pandoc and Poppler."""
-import html, json, os, re, shutil, subprocess, tempfile, zipfile
+import hashlib, html, json, os, re, shutil, subprocess, tempfile, zipfile
 from pathlib import Path
 from urllib.parse import urlsplit, quote
 from datetime import date
@@ -10,6 +10,7 @@ from bs4 import BeautifulSoup
 ROOT=Path(__file__).resolve().parents[1]; OUT=ROOT/'_site'
 E=lambda x:html.escape(str(x),quote=True)
 J=lambda p:json.loads(p.read_text())
+STYLE_VERSION=hashlib.sha256((ROOT/'assets/style.css').read_bytes()).hexdigest()[:12]
 P=J(ROOT/'content/profile.json'); SITE=os.environ.get('SITE_URL','').rstrip('/')
 def run(*args,cwd=ROOT,stdin=None):
     p=subprocess.run(args,cwd=cwd,input=stdin,text=True,capture_output=True,timeout=120)
@@ -52,7 +53,7 @@ def layout(title,body,active,depth=0,canonical=None,math=False):
     sidebar=f'<aside class="sidebar"><img class="portrait" src="{base}{E(photo)}" alt="'+('Profile photograph' if P.get('photo') else 'Profile placeholder')+f'"><h2>{E(P["name"])}</h2><p><em>{E(P["title"])}</em></p><p>{E(P["affiliation"])}</p><div class="links">{contacts}<a href="{base}cv.html">Curriculum vitae</a><a href="{base}feed.xml">RSS feed</a></div></aside>'
     mj=f'<script src="{base}assets/math-config.js"></script><script defer src="{base}assets/mathjax.js"></script>' if math else ''
     can=f'<link rel="canonical" href="{E(canonical)}">' if canonical else ''
-    return f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{E(title)} | {E(P["name"])}</title>{can}<link rel="stylesheet" href="{base}assets/style.css"><link rel="alternate" type="application/rss+xml" href="{base}feed.xml" title="Research notes">{mj}</head><body><a class="skip" href="#main">Skip to content</a><header class="mast"><div class="mast-inner"><a class="brand" href="{base}index.html">{E(P["name"])}</a><nav aria-label="Main navigation">{menu}</nav></div></header><div class="shell">{sidebar}<main id="main" class="content">{body}</main></div><footer>© {date.today().year} {E(P["name"])} · <a href="{base}feed.xml">RSS</a></footer><script src="{base}assets/site.js"></script></body></html>'
+    return f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{E(title)} | {E(P["name"])}</title>{can}<link rel="stylesheet" href="{base}assets/style.css?v={STYLE_VERSION}"><link rel="alternate" type="application/rss+xml" href="{base}feed.xml" title="Research notes">{mj}</head><body><a class="skip" href="#main">Skip to content</a><header class="mast"><div class="mast-inner"><a class="brand" href="{base}index.html">{E(P["name"])}</a><nav aria-label="Main navigation">{menu}</nav></div></header><div class="shell">{sidebar}<main id="main" class="content">{body}</main></div><footer>© {date.today().year} {E(P["name"])} · <a href="{base}feed.xml">RSS</a></footer><script src="{base}assets/site.js"></script></body></html>'
 
 def safe_unzip(z,dest):
     with zipfile.ZipFile(z) as f:

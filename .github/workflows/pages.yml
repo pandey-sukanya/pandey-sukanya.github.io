@@ -26,6 +26,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y pandoc poppler-utils
           python -m pip install -r requirements.txt
+      - name: Fetch open-source heading fonts
+        run: |
+          for file in Kalam-Regular.ttf Kalam-Bold.ttf OFL.txt; do
+            curl --fail --location --retry 3 --silent --show-error "https://raw.githubusercontent.com/google/fonts/main/ofl/kalam/$file" -o "assets/$file"
+          done
       - name: Build website
         env:
           SITE_URL: https://${{ github.repository_owner }}.github.io
