@@ -26,11 +26,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y pandoc poppler-utils
           python -m pip install -r requirements.txt
-      - name: Fetch open-source heading fonts
+      - name: Generate Academic Chalk font
         run: |
-          for file in Kalam-Regular.ttf Kalam-Bold.ttf OFL.txt; do
-            curl --fail --location --retry 3 --silent --show-error "https://raw.githubusercontent.com/google/fonts/main/ofl/kalam/$file" -o "assets/$file"
-          done
+          curl --fail --location --retry 3 --silent --show-error "https://raw.githubusercontent.com/google/fonts/main/ofl/fingerpaint/FingerPaint-Regular.ttf" -o "$RUNNER_TEMP/FingerPaint-Regular.ttf"
+          curl --fail --location --retry 3 --silent --show-error "https://raw.githubusercontent.com/google/fonts/main/ofl/fingerpaint/OFL.txt" -o assets/AcademicChalk-OFL.txt
+          python scripts/make_academic_chalk.py "$RUNNER_TEMP/FingerPaint-Regular.ttf" assets/AcademicChalk-v1.woff
       - name: Build website
         env:
           SITE_URL: https://${{ github.repository_owner }}.github.io
